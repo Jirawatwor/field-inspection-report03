@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Field Inspection and Test Record</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- แถบควบคุมการทำงาน (ไม่แสดงตอนสั่งพิมพ์ A4) -->
+  <header class="control-bar no-print" id="controlBar">
+    <div class="control-container">
+      <div class="control-top-row">
+        <div class="brand-area">
+          <span class="brand-badge">PEA REPORT</span>
+          <h1>Field Inspection and Test Record</h1>
+        </div>
+        <button type="button" class="btn btn-outline mobile-menu-toggle" id="btnToggleControlPanel" aria-expanded="false" aria-controls="toolbarActions">
+          ☰ เครื่องมือ / เมนู
+        </button>
+      </div>
+
+      <div class="toolbar-actions" id="toolbarActions">
+        <div class="view-tabs" role="tablist">
+          <button class="tab-btn active" data-target="all">ทุกหน้า (1-3)</button>
+          <button class="tab-btn" data-target="page-1">หน้า 1: Capacitor</button>
+          <button class="tab-btn" data-target="page-2">หน้า 2: MDB &amp; CB</button>
+          <button class="tab-btn" data-target="page-3">หน้า 3: Cable Test</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toolbar-group toolbar-group-tools">
+          <label class="toggle-edit" title="เปิดเพื่อคลิกแก้ไขข้อความหัวข้อต่างๆ ในเอกสารได้โดยตรง">
+            <input type="checkbox" id="toggleEditMode" checked />
+            <span>แก้ไขหัวข้อได้</span>
+          </label>
+
+          <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" hidden />
+          <button class="btn btn-outline" id="btnOpenPdf" title="เปิดไฟล์ PDF เพื่อสแกนและดึงข้อมูลเข้าสู่ฟอร์ม">📄 เปิดไฟล์ PDF</button>
+        </div>
+
+        <div class="toolbar-group toolbar-group-sheets">
+          <input type="text" id="sheetUrlInput" class="field-input sheet-url-input" placeholder="วางลิงก์ Google Sheets (หรือเว้นว่างใช้ค่าเริ่มต้น)" title="วางลิงก์ Google Sheets ต้นทางที่ต้องการดึงข้อมูล" />
+          <div class="sheets-action-row">
+            <select id="sheetSetSelect" class="field-input sheet-set-select" title="เลือกชุดข้อมูลใน Google Sheets">
+              <option value="1">ชุดที่ 1</option>
+              <option value="2">ชุดที่ 2</option>
+            </select>
+            <button class="btn btn-outline" id="btnFetchSheets" title="ดึงข้อมูลล่าสุดจาก Google Sheets มาเติมในฟอร์ม">📥 ดึงจาก Google Sheets</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group toolbar-group-actions">
+          <button class="btn btn-outline" id="btnResetSample" title="คืนค่าเริ่มต้นตามแบบฟอร์ม">🔄 คืนค่าเริ่มต้น</button>
+          <button class="btn btn-danger-outline" id="btnClearAll" title="ล้างข้อมูลที่กรอกทั้งหมด">🗑️ ล้างข้อมูล</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF (A4)</button>
+        </div>
+      </div>
+    </div>
+    <div class="helper-strip">
+      <span class="helper-tip">💡 คลิกที่โลโก้มุมซ้ายบนเพื่อเปลี่ยนรูปโลโก้ | คลิกข้อความหัวข้อเพื่อแก้ไข | ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์</span>
+      <span id="saveStatus" class="save-status">พร้อมใช้งาน</span>
+    </div>
+  </header>
+
+  <input type="file" id="logoUpload" accept="image/*" hidden />
+  <input type="file" id="diagramUpload" accept="image/*" hidden />
+
+  <!-- พื้นที่เอกสาร A4 -->
+  <main class="workspace">
+
+    <!-- ==================== หน้าที่ 1 : SWITCHING CAPACITOR BANK ==================== -->
+    <section class="a4-page" id="page-1">
+      <div class="page-inner">
+        <!-- Header -->
+        <div class="doc-header">
+          <div class="logo-box" onclick="document.getElementById('logoUpload').click()" title="คลิกเพื่อเปลี่ยนโลโก้">
+            <img class="company-logo" alt="Logo" style="display:none;" />
+            <div class="default-pea-logo">
+              <div class="pea-circle">PEA</div>
+              <div class="pea-text">การไฟฟ้าส่วนภูมิภาค<br><small>PROVINCIAL ELECTRICITY AUTHORITY</small></div>
+            </div>
+          </div>
+          <div class="title-box">
+            <div class="doc-main-title editable" data-key="p1_main_title">FIELD INSPECTION AND TEST RECORD</div>
+            <div class="doc-sub-title editable" data-key="p1_sub_title">Switching Capacitor Bank</div>
+          </div>
+        </div>
+
+        <!-- Customer / Location Info -->
+        <div class="meta-grid">
+          <div class="meta-row">
+            <span class="meta-label editable" data-key="p1_lbl_cust">Customer</span>
+            <input type="text" class="field-input" data-field="p1_customer" value="">
+          </div>
+          <div class="meta-row">
+            <span class="meta-label editable" data-key="p1_lbl_loc">Location</span>
+            <input type="text" class="field-input" data-field="p1_location" value="">
+          </div>
+          <div class="meta-row">
+            <span class="meta-label editable" data-key="p1_lbl_site">PEA Site</span>
+            <input type="text" class="field-input" data-field="p1_site" value="">
+          </div>
+          <div class="meta-row">
+            <span class="meta-label editable" data-key="p1_lbl_dev">Device No.</span>
+            <input type="text" class="field-input" data-field="p1_device" value="">
+          </div>
+        </div>
+
+        <!-- TECHNICAL DATA -->
+        <div class="section-block" data-section="p1_tech">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p1_sec_tech">TECHNICAL DATA</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+
+          <div class="tech-grid-3col">
+            <!-- CAPACITOR -->
+            <div class="tech-card">
+              <div class="tech-card-title editable" data-key="p1_card_cap">CAPACITOR</div>
+              <div class="kv-row"><span class="editable" data-key="p1_c1">Manufacture</span><input class="field-input center" data-field="cap_mfg" value=""><span></span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_c2">Type</span><input class="field-input center" data-field="cap_type" value=""><span></span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_c3">Rated</span><input class="field-input center" data-field="cap_rated" value=""><span class="unit">kVar</span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_c4">Year of manufacture</span><input class="field-input center" data-field="cap_year" value=""><span></span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_c5">Rated frequency</span><input class="field-input center" data-field="cap_freq" value=""><span class="unit">Hz</span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_c6">Rated voltage</span><input class="field-input center" data-field="cap_volt" value=""><span class="unit">V</span></div>
+
+              <div class="kv-row formula-kv-row" data-formula-row="cap_curr">
+                <span class="editable" data-key="p1_c7">Rated normal current</span>
+                <div class="formula-input-wrap">
+                  <input class="field-input center" data-field="cap_curr" value="">
+                  <button type="button" class="fx-mini-btn no-print" onclick="openFormulaModal('cap_curr')" title="แก้ไขสูตรคำนวณ (D14)">fx</button>
+                </div>
+                <span class="unit">A</span>
+                <div class="formula-preview-line no-print" id="formulaPreview_cap_curr"></div>
+              </div>
+
+              <div class="kv-row formula-kv-row" data-formula-row="cap_react">
+                <span class="editable" data-key="p1_c8">Capacitive Reactance</span>
+                <div class="formula-input-wrap">
+                  <input class="field-input center" data-field="cap_react" value="">
+                  <button type="button" class="fx-mini-btn no-print" onclick="openFormulaModal('cap_react')" title="แก้ไขสูตรคำนวณ (D15)">fx</button>
+                </div>
+                <span class="unit">Ohm</span>
+                <div class="formula-preview-line no-print" id="formulaPreview_cap_react"></div>
+              </div>
+
+              <div class="kv-row formula-kv-row" data-formula-row="cap_cap">
+                <span class="editable" data-key="p1_c9">Rated Capacitance</span>
+                <div class="formula-input-wrap">
+                  <input class="field-input center" data-field="cap_cap" value="">
+                  <button type="button" class="fx-mini-btn no-print" onclick="openFormulaModal('cap_cap')" title="แก้ไขสูตรคำนวณ (D16)">fx</button>
+                </div>
+                <span class="unit">µF/Phase</span>
+                <div class="formula-preview-line no-print" id="formulaPreview_cap_cap"></div>
+              </div>
+            </div>
+
+            <!-- MAGNETIC & MCCB -->
+            <div class="tech-col-stack">
+              <div class="tech-card">
+                <div class="tech-card-title editable" data-key="p1_card_mag">MAGNETIC</div>
+                <div class="kv-row-2"><span class="editable" data-key="p1_m1">Manufacture</span><input class="field-input center" data-field="mag_mfg" value=""></div>
+                <div class="kv-row-2"><span class="editable" data-key="p1_m2">Type</span><input class="field-input center" data-field="mag_type" value=""></div>
+              </div>
+
+              <div class="tech-card">
+                <div class="tech-card-title editable" data-key="p1_card_mccb">MCCB</div>
+                <div class="kv-row-2"><span class="editable" data-key="p1_b1">Manufacture</span><input class="field-input center" data-field="mccb_mfg" value=""></div>
+                <div class="kv-row-2"><span class="editable" data-key="p1_b2">Type</span><input class="field-input center" data-field="mccb_type" value=""></div>
+              </div>
+            </div>
+
+            <!-- POWER FACTOR CONTROLLER -->
+            <div class="tech-card">
+              <div class="tech-card-title editable" data-key="p1_card_pfc">POWER FACTOR CONTROLLER</div>
+              <div class="kv-row"><span class="editable" data-key="p1_p1">Manufacture</span><input class="field-input center" data-field="pfc_mfg" value=""><span></span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_p2">Type</span><input class="field-input center" data-field="pfc_type" value=""><span></span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_p3">Serial no.</span><input class="field-input center" data-field="pfc_sn" value=""><span></span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_p4">Rated frequency</span><input class="field-input center" data-field="pfc_freq" value=""><span class="unit">Hz</span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_p5">Rated voltage</span><input class="field-input center" data-field="pfc_volt" value=""><span class="unit">V</span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_p6">CT Ratio</span><input class="field-input center" data-field="pfc_ct" value=""><span class="unit">A</span></div>
+              <div class="kv-row"><span class="editable" data-key="p1_p7">PF setting</span><input class="field-input center" data-field="pfc_pf" value=""><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. VISUAL INSPECTION -->
+        <div class="section-block" data-section="p1_visual">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p1_sec_vis">1. VISUAL INSPECTION</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+
+          <div class="table-scroll-wrap">
+            <table class="modern-table compact-table">
+              <thead>
+                <tr>
+                  <th style="width:52%" class="editable" data-key="p1_th_item">Inspection Item</th>
+                  <th style="width:12%" class="editable" data-key="p1_th_chk">Checked</th>
+                  <th style="width:36%" class="editable" data-key="p1_th_rem">Remark</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="editable" data-key="p1_v1">1. Cleaning and tightening</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p1_v1"></td>
+                  <td><input class="table-input" data-field="p1_v1_rem"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p1_v2">2. Power factor controller check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p1_v2"></td>
+                  <td><input class="table-input" data-field="p1_v2_rem"></td>
+                </tr>
+                <tr>
+                  <td class="indent-cell editable" data-key="p1_v2a">Auto Mode</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p1_v2a"></td>
+                  <td><input class="table-input" data-field="p1_v2a_rem"></td>
+                </tr>
+                <tr>
+                  <td class="indent-cell editable" data-key="p1_v2b">Manual Mode</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p1_v2b"></td>
+                  <td><input class="table-input" data-field="p1_v2b_rem"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p1_v3">3. Magnetic operation check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p1_v3"></td>
+                  <td><input class="table-input" data-field="p1_v3_rem"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p1_v4">4. Fuse check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p1_v4"></td>
+                  <td><input class="table-input" data-field="p1_v4_rem"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. CAPACITANCE MEASUREMENT -->
+        <div class="section-block" data-section="p1_cap_meas">
+          <div class="section-header-bar">
+            <div class="title-with-status">
+              <span class="section-title editable" data-key="p1_sec_cap">2. CAPACITANCE MEASUREMENT</span>
+              <div class="overall-status-group">
+                <label class="status-pill"><input type="checkbox" data-field="p1_st_pass"> Pass</label>
+                <label class="status-pill"><input type="checkbox" data-field="p1_st_cond"> Pass With Condition</label>
+                <label class="status-pill"><input type="checkbox" data-field="p1_st_fail"> Fail</label>
+              </div>
+            </div>
+            <div class="section-bar-btns no-print">
+              <button class="mini-btn" onclick="addCapRow()">+ เพิ่ม Step</button>
+              <button class="mini-btn" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+            </div>
+          </div>
+
+          <div class="table-scroll-wrap">
+            <table class="modern-table wide-table-cap" id="capMeasurementTable">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width:7%">Step</th>
+                  <th colspan="3" class="editable" data-key="p1_th_meas">Capacitance (MicroFarad)</th>
+                  <th rowspan="2" style="width:14%" class="editable" data-key="p1_th_exp">Expected<br>Capacitance<br>(MicroFarad)</th>
+                  <th colspan="2" class="editable" data-key="p1_th_mccb">MCCB</th>
+                  <th colspan="2" class="editable" data-key="p1_th_mag">Magnetic</th>
+                  <th rowspan="2" style="width:17%" class="editable" data-key="p1_th_cap_rem">Remark</th>
+                  <th rowspan="2" class="no-print" style="width:4%">ลบ</th>
+                </tr>
+                <tr>
+                  <th style="width:9%">Phase AB</th>
+                  <th style="width:9%">Phase BC</th>
+                  <th style="width:9%">Phase CA</th>
+                  <th style="width:5.5%">Pass</th>
+                  <th style="width:5.5%">Fail</th>
+                  <th style="width:5.5%">Pass</th>
+                  <th style="width:5.5%">Fail</th>
+                </tr>
+              </thead>
+              <tbody id="capTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Criteria / Capacitance Summary Box (ตามชีต Cap1 แถว 42-43) -->
+          <div class="criteria-box cap-summary-box">
+            <div class="cap-summary-line-1">
+              <span class="editable" data-key="p1_crit_1">Capacitance of Capacitor Should be +10%/- 5% Rated Capacitance</span>
+            </div>
+            <div class="cap-summary-line-2">
+              <span class="cap-summary-between editable" data-key="p1_crit_between">between</span>
+              <span class="cap-summary-cell-wrap">
+                <input type="text" readonly class="inline-num cap-summary-output" data-field="cap_max_lim" value="" title="ค่าขอบเขตด้านบน +10% คำนวณอัตโนมัติจากสูตร D43">
+                <button type="button" class="fx-mini-btn no-print" onclick="openFormulaModal('cap_max_lim')" title="ดู/แก้ไขสูตรคำนวณ +10% (D43)">fx</button>
+              </span>
+              <span class="cap-summary-unit editable" data-key="p1_crit_unit_1">MicroFarad</span>
+              <span class="cap-summary-cell-wrap">
+                <input type="text" readonly class="inline-num cap-summary-output" data-field="cap_min_lim" value="" title="ค่าขอบเขตด้านล่าง -5% คำนวณอัตโนมัติจากสูตร F43">
+                <button type="button" class="fx-mini-btn no-print" onclick="openFormulaModal('cap_min_lim')" title="ดู/แก้ไขสูตรคำนวณ -5% (F43)">fx</button>
+              </span>
+              <span class="cap-summary-unit editable" data-key="p1_crit_unit_2">MicroFarad</span>
+              <span class="cap-summary-kvar editable" data-key="p1_crit_kvar">(@ 25 kVar)</span>
+            </div>
+            <div class="cap-summary-formula-bar no-print">
+              <span id="formulaPreview_cap_max_lim">D43 (+10%): =$D$16*1.5*1.1</span>
+              <span>|</span>
+              <span id="formulaPreview_cap_min_lim">F43 (-5%): =$D$16*1.5*0.95</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Comments -->
+        <div class="comment-row">
+          <span class="section-title comments-label editable" data-key="p1_sec_com">3. Comments :</span>
+          <input type="text" class="field-input comments-input" data-field="p1_comment" value="">
+        </div>
+      </div>
+
+      <!-- Responsibility Footer -->
+      <div class="page-footer">
+        <div class="section-title editable" data-key="p1_resp_title">Responsibility</div>
+        <div class="table-scroll-wrap">
+          <table class="modern-table sign-table">
+            <thead>
+              <tr>
+                <th style="width:19%"></th>
+                <th style="width:27%" class="editable" data-key="p1_resp_1">Tested by</th>
+                <th style="width:27%" class="editable" data-key="p1_resp_2">Checked by</th>
+                <th style="width:27%" class="editable" data-key="p1_resp_3">Witnessed by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-head">Company</td>
+                <td><input class="table-input center" data-field="p1_t_comp" value=""></td>
+                <td><input class="table-input center" data-field="p1_c_comp" value=""></td>
+                <td><input class="table-input center" data-field="p1_w_comp" value=""></td>
+              </tr>
+              <tr>
+                <td class="row-head">Name</td>
+                <td><input class="table-input center" data-field="p1_t_name" value=""></td>
+                <td><input class="table-input center" data-field="p1_c_name" value=""></td>
+                <td><input class="table-input center" data-field="p1_w_name" value=""></td>
+              </tr>
+              <tr class="sign-row">
+                <td class="row-head">Signature</td>
+                <td><input class="table-input center" data-field="p1_t_sign"></td>
+                <td><input class="table-input center" data-field="p1_c_sign"></td>
+                <td><input class="table-input center" data-field="p1_w_sign"></td>
+              </tr>
+              <tr>
+                <td class="row-head">Date</td>
+                <td><input class="table-input center" data-field="p1_t_date" value=""></td>
+                <td><input class="table-input center" data-field="p1_c_date" value=""></td>
+                <td><input class="table-input center" data-field="p1_w_date" value=""></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== หน้าที่ 2 : MAIN DISTRIBUTION BOARD & CIRCUIT BREAKER ==================== -->
+    <section class="a4-page" id="page-2">
+      <div class="page-inner">
+        <div class="doc-header">
+          <div class="logo-box" onclick="document.getElementById('logoUpload').click()">
+            <img class="company-logo" alt="Logo" style="display:none;" />
+            <div class="default-pea-logo">
+              <div class="pea-circle">PEA</div>
+              <div class="pea-text">การไฟฟ้าส่วนภูมิภาค<br><small>PROVINCIAL ELECTRICITY AUTHORITY</small></div>
+            </div>
+          </div>
+          <div class="title-box">
+            <div class="doc-main-title editable" data-key="p3_main_title">FIELD INSPECTION AND TEST RECORD</div>
+            <div class="doc-sub-title editable" data-key="p3_sub_title">Main Distribution Board</div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-row"><span class="meta-label">Customer</span><input class="field-input" data-field="p3_customer" value=""></div>
+          <div class="meta-row"><span class="meta-label">Location</span><input class="field-input" data-field="p3_location" value=""></div>
+          <div class="meta-row"><span class="meta-label">Site</span><input class="field-input" data-field="p3_site" value=""></div>
+          <div class="meta-row"><span class="meta-label">Device No.</span><input class="field-input" data-field="p3_device" value=""></div>
+        </div>
+
+        <!-- 1. Visual Inspection -->
+        <div class="section-block" data-section="p3_vis">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p3_sec_1">1. Visual Inspection</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+          <div class="table-scroll-wrap">
+            <table class="modern-table compact-table">
+              <thead>
+                <tr>
+                  <th style="width:48%">Inspection Item</th>
+                  <th style="width:12%">Checked</th>
+                  <th style="width:40%">Remark</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="editable" data-key="p3_v1">1. Cleaning and tightening</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p3_chk1"></td>
+                  <td><input class="table-input" data-field="p3_rem1"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p3_v2">2. Metering check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p3_chk2"></td>
+                  <td><input class="table-input" data-field="p3_rem2"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p3_v3">3. Wiring control connecting check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p3_chk3"></td>
+                  <td><input class="table-input" data-field="p3_rem3"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p3_v4">4. General condition check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p3_chk4"></td>
+                  <td><input class="table-input" data-field="p3_rem4"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p3_v5">5. Busbar check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p3_chk5"></td>
+                  <td><input class="table-input" data-field="p3_rem5"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p3_v6">6. Cable check</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p3_chk6"></td>
+                  <td><input class="table-input" data-field="p3_rem6"></td>
+                </tr>
+                <tr>
+                  <td class="editable" data-key="p3_v7">7. Pilot Lamp</td>
+                  <td class="center"><input type="checkbox" class="styled-check" data-field="p3_chk7"></td>
+                  <td><input class="table-input" data-field="p3_rem7"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Circuit Breaker Contact Resistance -->
+        <div class="section-block" data-section="p3_cb_contact">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p3_sec_2">2. Circuit Breaker Contact Resistance Measurement</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+          <div class="table-scroll-wrap">
+            <table class="modern-table compact-table wide-table-cb">
+              <thead>
+                <tr>
+                  <th style="width:18%">Test Connection</th>
+                  <th style="width:20%">Test Current (A)</th>
+                  <th style="width:20%">Bure-In Time (seconds)</th>
+                  <th style="width:22%">Test Result (µΩ)</th>
+                  <th style="width:20%">Remark</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="center bold-val">A - a</td>
+                  <td><input class="table-input center" data-field="cb_c1_a" value="100"></td>
+                  <td><input class="table-input center" data-field="cb_c1_t" value="60"></td>
+                  <td><input class="table-input center bold-val" data-field="cb_c1_r" value=""></td>
+                  <td><input class="table-input center" data-field="cb_c1_rem" value="ACB : between 200-250 µΩ"></td>
+                </tr>
+                <tr>
+                  <td class="center bold-val">B - b</td>
+                  <td><input class="table-input center" data-field="cb_c2_a" value="100"></td>
+                  <td><input class="table-input center" data-field="cb_c2_t" value="60"></td>
+                  <td><input class="table-input center bold-val" data-field="cb_c2_r" value=""></td>
+                  <td><input class="table-input center" data-field="cb_c2_rem" value="MCCB: between 600-850 µΩ"></td>
+                </tr>
+                <tr>
+                  <td class="center bold-val">C - c</td>
+                  <td><input class="table-input center" data-field="cb_c3_a" value="100"></td>
+                  <td><input class="table-input center" data-field="cb_c3_t" value="60"></td>
+                  <td><input class="table-input center bold-val" data-field="cb_c3_r" value=""></td>
+                  <td><input class="table-input center" data-field="cb_c3_rem" value=""></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Circuit Breaker Insulation Resistance -->
+        <div class="section-block" data-section="p3_cb_ins">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p3_sec_3">3. Circuit Breaker Insulation Resistance Measurement</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+
+          <div class="cb-ins-layout">
+            <!-- CB OFF -->
+            <div class="cb-ins-col">
+              <div class="sub-table-label">CB Status : OFF (OPEN)</div>
+              <div class="table-scroll-wrap">
+                <table class="modern-table compact-table">
+                  <thead>
+                    <tr>
+                      <th style="width:30%">Phase</th>
+                      <th style="width:70%">Insulation Resistance<br>(at 500 Vdc)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="center bold-val">A - a</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="off_v1" value="">
+                        <select class="ins-unit-select" data-field="off_u1">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ" selected>MΩ</option>
+                          <option value="GΩ">GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="center bold-val">B - b</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="off_v2" value="">
+                        <select class="ins-unit-select" data-field="off_u2">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="center bold-val">C - c</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="off_v3" value="">
+                        <select class="ins-unit-select" data-field="off_u3">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CB ON -->
+            <div class="cb-ins-col">
+              <div class="sub-table-label">CB Status : ON (CLOSE)</div>
+              <div class="table-scroll-wrap">
+                <table class="modern-table compact-table">
+                  <thead>
+                    <tr>
+                      <th style="width:30%">Phase</th>
+                      <th style="width:70%">Insulation Resistance<br>(at 500 Vdc)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="center bold-val">A - G</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="on_v1" value="">
+                        <select class="ins-unit-select" data-field="on_u1">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="center bold-val">B - G</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="on_v2" value="">
+                        <select class="ins-unit-select" data-field="on_u2">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="center bold-val">C - G</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="on_v3" value="">
+                        <select class="ins-unit-select" data-field="on_u3">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="center bold-val">A - B</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="on_v4" value="">
+                        <select class="ins-unit-select" data-field="on_u4">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="center bold-val">B - C</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="on_v5" value="">
+                        <select class="ins-unit-select" data-field="on_u5">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="center bold-val">C - A</td>
+                      <td class="ins-split-cell">
+                        <input class="table-input center bold-val ins-val-input" data-field="on_v6" value="">
+                        <select class="ins-unit-select" data-field="on_u6">
+                          <option value="μΩ">μΩ</option>
+                          <option value="mΩ">mΩ</option>
+                          <option value="Ω">Ω</option>
+                          <option value="kΩ">kΩ</option>
+                          <option value="MΩ">MΩ</option>
+                          <option value="GΩ" selected>GΩ</option>
+                        </select>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Diagram Box (คลิกเปลี่ยนรูปได้) -->
+            <div class="diagram-box" onclick="document.getElementById('diagramUpload').click()" title="คลิกเพื่ออัปโหลดภาพวงจรใหม่">
+              <img id="customDiagramImg" alt="CB Diagram" style="display:none; max-width:100%; max-height:110px;" />
+              <svg id="defaultCbSvg" viewBox="0 0 185 125" width="142" height="96">
+                <!-- Labels Top / Bottom -->
+                <text x="6" y="16" font-family="IBM Plex Sans Thai, Sarabun, sans-serif" font-size="13" fill="#475569">Top</text>
+                <text x="2" y="92" font-family="IBM Plex Sans Thai, Sarabun, sans-serif" font-size="13" fill="#475569">Bottom</text>
+
+                <!-- Top Terminal Jaw -->
+                <rect x="26" y="21" width="15" height="3.2" fill="#9ca3af" stroke="#1e293b" stroke-width="1.2"/>
+                <rect x="26" y="28.8" width="15" height="3.2" fill="#9ca3af" stroke="#1e293b" stroke-width="1.2"/>
+                <rect x="33" y="24.2" width="12" height="4.6" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
+                <rect x="45" y="19" width="9" height="15" fill="#9ca3af" stroke="#1e293b" stroke-width="1.3"/>
+
+                <!-- Bottom Terminal Jaw -->
+                <rect x="26" y="69" width="15" height="3.2" fill="#9ca3af" stroke="#1e293b" stroke-width="1.2"/>
+                <rect x="26" y="76.8" width="15" height="3.2" fill="#9ca3af" stroke="#1e293b" stroke-width="1.2"/>
+                <rect x="33" y="72.2" width="12" height="4.6" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
+                <rect x="45" y="67" width="9" height="15" fill="#9ca3af" stroke="#1e293b" stroke-width="1.3"/>
+
+                <!-- Main Frame & Housing -->
+                <line x1="62" y1="6" x2="147" y2="6" stroke="#1e293b" stroke-width="1.3"/>
+                <rect x="54" y="10" width="9" height="92" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+                <rect x="145" y="5" width="4.5" height="97" fill="#9ca3af" stroke="#1e293b" stroke-width="1.4"/>
+
+                <!-- Arc Chute / Upper Contact Box -->
+                <rect x="74" y="10" width="46" height="25" fill="none" stroke="#1e293b" stroke-width="1.3"/>
+                <line x1="63" y1="26.5" x2="77" y2="26.5" stroke="#1e293b" stroke-width="1.5"/>
+                <rect x="77" y="21" width="4.5" height="11" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+                <rect x="81.5" y="23" width="3" height="7" fill="#1e293b"/>
+
+                <!-- Moving Contact Blade & Link -->
+                <polygon points="103,14 111,17 97,62 89,59" fill="#9ca3af" stroke="#1e293b" stroke-width="1.4"/>
+                <rect x="96.5" y="19" width="4" height="11" transform="rotate(17 98.5 24.5)" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+                <rect x="93.5" y="21" width="3" height="7" transform="rotate(17 95 24.5)" fill="#1e293b"/>
+                <circle cx="96" cy="48" r="2.6" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/>
+                <line x1="94.5" y1="46.5" x2="97.5" y2="49.5" stroke="#1e293b" stroke-width="1"/>
+                <line x1="97.5" y1="46.5" x2="94.5" y2="49.5" stroke="#1e293b" stroke-width="1"/>
+                <polygon points="108,33 124,47 121,50 105,36" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.2"/>
+
+                <!-- Lower Flexible Shunt & Conductor -->
+                <rect x="63" y="72.5" width="31" height="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/>
+                <path d="M 73 72.5 L 92 72.5 Q 101 72.5 103 58 L 106.5 58.5 Q 104 76 92 76 L 73 76 Z" fill="#9ca3af" stroke="#1e293b" stroke-width="1.2"/>
+                <line x1="77" y1="72.5" x2="75" y2="76" stroke="#1e293b" stroke-width="1"/>
+                <line x1="83" y1="72.5" x2="81" y2="76" stroke="#1e293b" stroke-width="1"/>
+                <line x1="89" y1="72.5" x2="87" y2="76" stroke="#1e293b" stroke-width="1"/>
+                <line x1="95" y1="72" x2="94" y2="75.5" stroke="#1e293b" stroke-width="1"/>
+                <line x1="101" y1="68" x2="104" y2="70" stroke="#1e293b" stroke-width="1"/>
+
+                <!-- Operating Mechanism Block (Right) -->
+                <rect x="122" y="29" width="23" height="63" fill="#9ca3af" stroke="#1e293b" stroke-width="1.4"/>
+                <rect x="149.5" y="33" width="8.5" height="54" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.3"/>
+
+                <!-- Base Plate & Rollers -->
+                <rect x="44" y="102" width="106" height="6" fill="#9ca3af" stroke="#1e293b" stroke-width="1.4"/>
+                <path d="M 60 108 A 5 5 0 0 0 70 108 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.3"/>
+                <path d="M 129 108 A 5 5 0 0 0 139 108 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.3"/>
+
+                <!-- Ground Connection & Symbol -->
+                <polyline points="150,105 168,105 168,113" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+                <line x1="157" y1="113" x2="179" y2="113" stroke="#1e293b" stroke-width="1.6"/>
+                <line x1="160.5" y1="117" x2="175.5" y2="117" stroke="#1e293b" stroke-width="1.5"/>
+                <line x1="164" y1="121" x2="172" y2="121" stroke="#1e293b" stroke-width="1.4"/>
+              </svg>
+              <span class="diagram-hint no-print">คลิกเปลี่ยนภาพวงจร</span>
+            </div>
+          </div>
+          <div class="note-line editable" data-key="p3_cb_note">Note : ** ค่าความต้านทานฉนวนที่ทดสอบได้ต้องมากกว่า 1 MΩ (อ้างอิงตามมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย พ.ศ. 2564)</div>
+        </div>
+
+        <!-- 4. Main Distribution Board Insulation Resistance -->
+        <div class="section-block" data-section="p3_mdb_ins">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p3_sec_4">4. Main Distribution Board Insulation Resistance Measurement</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+          <div class="table-scroll-wrap">
+            <table class="modern-table compact-table">
+              <thead>
+                <tr>
+                  <th style="width:28%">Testing Point</th>
+                  <th style="width:32%">Voltage Test (Vdc)</th>
+                  <th style="width:40%">Insulation Resistance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="center">Phase A to G</td>
+                  <td class="center">500</td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="mdb_r1" value="">
+                    <select class="ins-unit-select" data-field="mdb_u1">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ">MΩ</option>
+                      <option value="GΩ" selected>GΩ</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="center">Phase B to G</td>
+                  <td class="center">500</td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="mdb_r2" value="">
+                    <select class="ins-unit-select" data-field="mdb_u2">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ">MΩ</option>
+                      <option value="GΩ" selected>GΩ</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="center">Phase C to G</td>
+                  <td class="center">500</td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="mdb_r3" value="">
+                    <select class="ins-unit-select" data-field="mdb_u3">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ">MΩ</option>
+                      <option value="GΩ" selected>GΩ</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="center">Phase A to B</td>
+                  <td class="center">500</td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="mdb_r4" value="">
+                    <select class="ins-unit-select" data-field="mdb_u4">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ">MΩ</option>
+                      <option value="GΩ" selected>GΩ</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="center">Phase B to C</td>
+                  <td class="center">500</td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="mdb_r5" value="">
+                    <select class="ins-unit-select" data-field="mdb_u5">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ">MΩ</option>
+                      <option value="GΩ" selected>GΩ</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="center">Phase C to A</td>
+                  <td class="center">500</td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="mdb_r6" value="">
+                    <select class="ins-unit-select" data-field="mdb_u6">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ">MΩ</option>
+                      <option value="GΩ" selected>GΩ</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="std-remark-grid">
+            <span class="bold">Standard</span>
+            <input class="field-input" data-field="p3_standard" value="">
+            <span class="bold">หมายเหตุ</span>
+            <input class="field-input" data-field="p3_thai_note" value="">
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsibility Footer -->
+      <div class="page-footer">
+        <div class="section-title editable" data-key="p3_resp_title">Responsibility</div>
+        <div class="table-scroll-wrap">
+          <table class="modern-table sign-table">
+            <thead>
+              <tr>
+                <th style="width:19%"></th>
+                <th style="width:27%">Tested by</th>
+                <th style="width:27%">Checked by</th>
+                <th style="width:27%">Witnessed by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-head">Company</td>
+                <td><input class="table-input center" data-field="p3_t_comp" value=""></td>
+                <td><input class="table-input center" data-field="p3_c_comp" value=""></td>
+                <td><input class="table-input center" data-field="p3_w_comp" value=""></td>
+              </tr>
+              <tr>
+                <td class="row-head">Name</td>
+                <td><input class="table-input center" data-field="p3_t_name" value=""></td>
+                <td><input class="table-input center" data-field="p3_c_name" value=""></td>
+                <td><input class="table-input center" data-field="p3_w_name" value=""></td>
+              </tr>
+              <tr class="sign-row">
+                <td class="row-head">Signature</td>
+                <td><input class="table-input center" data-field="p3_t_sign"></td>
+                <td><input class="table-input center" data-field="p3_c_sign"></td>
+                <td><input class="table-input center" data-field="p3_w_sign"></td>
+              </tr>
+              <tr>
+                <td class="row-head">Date</td>
+                <td><input class="table-input center" data-field="p3_t_date" value=""></td>
+                <td><input class="table-input center" data-field="p3_c_date" value=""></td>
+                <td><input class="table-input center" data-field="p3_w_date" value=""></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== หน้าที่ 3 : POWER CABLE INSULATION RESISTANCE ==================== -->
+    <section class="a4-page" id="page-3">
+      <div class="page-inner">
+        <div class="doc-header">
+          <div class="logo-box" onclick="document.getElementById('logoUpload').click()">
+            <img class="company-logo" alt="Logo" style="display:none;" />
+            <div class="default-pea-logo">
+              <div class="pea-circle">PEA</div>
+              <div class="pea-text">การไฟฟ้าส่วนภูมิภาค<br><small>PROVINCIAL ELECTRICITY AUTHORITY</small></div>
+            </div>
+          </div>
+          <div class="title-box">
+            <div class="doc-main-title editable" data-key="p2_main_title">FIELD INSPECTION AND TEST RECORD</div>
+            <div class="doc-sub-title editable" data-key="p2_sub_title">Main Distribution Board</div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-row"><span class="meta-label">Customer</span><input class="field-input" data-field="p2_customer" value=""></div>
+          <div class="meta-row"><span class="meta-label">Location</span><input class="field-input" data-field="p2_location" value=""></div>
+          <div class="meta-row"><span class="meta-label">Site</span><input class="field-input" data-field="p2_site" value=""></div>
+          <div class="meta-row"><span class="meta-label">Device No.</span><input class="field-input" data-field="p2_device" value=""></div>
+        </div>
+
+        <!-- 5. Power Cable Insulation Resistance Measurement -->
+        <div class="section-block" data-section="p2_cable">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p2_sec_5">5. Power Cable Insulation Resistance Measurement</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+
+          <div class="cable-spec-box">
+            <div class="spec-line"><span class="spec-k">Manufacture</span><span>:</span><input class="field-input" data-field="cab_mfg" value=""></div>
+            <div class="spec-line"><span class="spec-k">Type</span><span>:</span><input class="field-input" data-field="cab_type" value=""></div>
+            <div class="spec-line"><span class="spec-k">Cable size</span><span>:</span><input class="field-input" data-field="cab_size" value=""></div>
+            <div class="spec-line"><span class="spec-k">Cable length</span><span>:</span><input class="field-input" data-field="cab_len" value=""></div>
+            <div class="spec-line"><span class="spec-k">Rated continue current</span><span>:</span><input class="field-input" data-field="cab_curr" value=""></div>
+            <div class="spec-line"><span class="spec-k">Rated voltage</span><span>:</span><input class="field-input" data-field="cab_volt" value=""></div>
+          </div>
+
+          <div class="table-actions-right no-print">
+            <button class="mini-btn" onclick="addSimpleRow('cableTestBody', ['Phase N to G', '500', '-', 'MΩ'])">+ เพิ่มจุดทดสอบสาย</button>
+          </div>
+
+          <div class="table-scroll-wrap">
+            <table class="modern-table">
+              <thead>
+                <tr>
+                  <th style="width:28%" class="editable" data-key="p2_th_pt">Testing Point</th>
+                  <th style="width:32%" class="editable" data-key="p2_th_vt">Voltage Test (Vdc)</th>
+                  <th style="width:40%" class="editable" data-key="p2_th_ir">Insulation Resistance</th>
+                  <th class="no-print" style="width:6%">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="cableTestBody">
+                <tr>
+                  <td><input class="table-input center" data-field="cab_r1_c1" value="Phase A to G"></td>
+                  <td><input class="table-input center" data-field="cab_r1_c2" value="500"></td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="cab_r1_c3" value="">
+                    <select class="ins-unit-select" data-field="cab_u1">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ" selected>MΩ</option>
+                      <option value="GΩ">GΩ</option>
+                    </select>
+                  </td>
+                  <td class="center no-print"><button class="del-row-btn" onclick="removeRow(this)">×</button></td>
+                </tr>
+                <tr>
+                  <td><input class="table-input center" data-field="cab_r2_c1" value="Phase B to G"></td>
+                  <td><input class="table-input center" data-field="cab_r2_c2" value="500"></td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="cab_r2_c3" value="">
+                    <select class="ins-unit-select" data-field="cab_u2">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ" selected>MΩ</option>
+                      <option value="GΩ">GΩ</option>
+                    </select>
+                  </td>
+                  <td class="center no-print"><button class="del-row-btn" onclick="removeRow(this)">×</button></td>
+                </tr>
+                <tr>
+                  <td><input class="table-input center" data-field="cab_r3_c1" value="Phase C to G"></td>
+                  <td><input class="table-input center" data-field="cab_r3_c2" value="500"></td>
+                  <td class="ins-split-cell">
+                    <input class="table-input center bold-val ins-val-input" data-field="cab_r3_c3" value="">
+                    <select class="ins-unit-select" data-field="cab_u3">
+                      <option value="μΩ">μΩ</option>
+                      <option value="mΩ">mΩ</option>
+                      <option value="Ω">Ω</option>
+                      <option value="kΩ">kΩ</option>
+                      <option value="MΩ" selected>MΩ</option>
+                      <option value="GΩ">GΩ</option>
+                    </select>
+                  </td>
+                  <td class="center no-print"><button class="del-row-btn" onclick="removeRow(this)">×</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6. Comment -->
+        <div class="section-block grow-area" data-section="p2_comment">
+          <div class="section-header-bar">
+            <span class="section-title editable" data-key="p2_sec_6">6. Comment</span>
+            <button class="mini-btn no-print" onclick="toggleSectionVisibility(this)">ซ่อนหัวข้อ</button>
+          </div>
+          <textarea class="comment-textarea" data-field="p2_comment_text" placeholder="ระบุข้อสังเกตหรือข้อเสนอแนะเพิ่มเติม..."></textarea>
+        </div>
+      </div>
+
+      <!-- Responsibility Footer -->
+      <div class="page-footer">
+        <div class="section-title editable" data-key="p2_resp_title">Responsibility</div>
+        <div class="table-scroll-wrap">
+          <table class="modern-table sign-table">
+            <thead>
+              <tr>
+                <th style="width:19%"></th>
+                <th style="width:27%">Tested by</th>
+                <th style="width:27%">Checked by</th>
+                <th style="width:27%">Witnessed by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-head">Company</td>
+                <td><input class="table-input center" data-field="p2_t_comp" value=""></td>
+                <td><input class="table-input center" data-field="p2_c_comp" value=""></td>
+                <td><input class="table-input center" data-field="p2_w_comp" value=""></td>
+              </tr>
+              <tr>
+                <td class="row-head">Name</td>
+                <td><input class="table-input center" data-field="p2_t_name" value=""></td>
+                <td><input class="table-input center" data-field="p2_c_name" value=""></td>
+                <td><input class="table-input center" data-field="p2_w_name" value=""></td>
+              </tr>
+              <tr class="sign-row">
+                <td class="row-head">Signature</td>
+                <td><input class="table-input center" data-field="p2_t_sign"></td>
+                <td><input class="table-input center" data-field="p2_c_sign"></td>
+                <td><input class="table-input center" data-field="p2_w_sign"></td>
+              </tr>
+              <tr>
+                <td class="row-head">Date</td>
+                <td><input class="table-input center" data-field="p2_t_date" value=""></td>
+                <td><input class="table-input center" data-field="p2_c_date" value=""></td>
+                <td><input class="table-input center" data-field="p2_w_date" value=""></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal แสดงผลการสแกนข้อความจากไฟล์ PDF -->
+  <div id="pdfExtractModal" class="pdf-modal-backdrop no-print">
+    <div class="pdf-modal-card">
+      <div class="pdf-modal-header">
+        <div>
+          <strong class="pdf-modal-title">📄 ผลการอ่านและนำเข้าข้อมูลจากไฟล์ PDF</strong>
+          <div id="pdfExtractSummary" class="pdf-modal-subtitle">กำลังประมวลผล...</div>
+        </div>
+        <button id="btnClosePdfModal" class="pdf-modal-close-btn">✕ ปิด</button>
+      </div>
+
+      <div class="pdf-modal-body">
+        <div class="pdf-modal-panel pdf-modal-matched-panel">
+          <div class="pdf-modal-panel-title">✅ รายการที่จับคู่และเติมลงฟอร์มให้อัตโนมัติ</div>
+          <div id="pdfMatchedList" class="pdf-matched-list"></div>
+        </div>
+
+        <div class="pdf-modal-panel pdf-modal-raw-panel">
+          <div class="pdf-modal-raw-header">
+            <span class="pdf-modal-panel-title">📝 ข้อความทั้งหมดที่สแกนได้จาก PDF (แก้ไขแล้วกดประมวลผลซ้ำได้)</span>
+            <button id="btnApplyPdfTextAgain" class="btn btn-outline pdf-reapply-btn">นำข้อความนี้ไปเติมฟอร์มอีกครั้ง</button>
+          </div>
+          <textarea id="pdfRawTextArea" class="pdf-raw-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="pdf-modal-footer">
+        <span class="pdf-modal-foot-note">* ระบบรองรับการสแกน PDF ทีละหลายหน้า (หน้า 1–3) พร้อมตรวจสอบช่องติ๊กถูกในเอกสารอัตโนมัติ</span>
+        <button id="btnDonePdfModal" class="btn btn-primary">เสร็จสิ้นและดูเอกสาร</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขและบันทึกสูตรคำนวณ CAPACITOR & SUMMARY -->
+  <div id="formulaEditorModal" class="formula-modal-backdrop no-print">
+    <div class="formula-modal-card">
+      <div class="formula-modal-header">
+        <div class="formula-modal-title" id="formulaModalTitle">แก้ไขสูตรคำนวณ</div>
+        <button type="button" class="mini-btn" onclick="closeFormulaModal()">✕ ปิด</button>
+      </div>
+      <div>
+        <label style="font-size:12px; font-weight:600; color:#334155;">สูตรคำนวณ (พิมพ์เหมือนใน Google Sheets ได้เลย):</label>
+        <input type="text" id="formulaModalInput" class="formula-modal-input" placeholder="=(D10*1000)/(SQRT(3)*D13)/SQRT(3)" />
+      </div>
+      <div class="formula-modal-help" id="formulaModalHelp">
+        <strong>ตัวแปรช่องข้อมูลที่อ้างอิงได้:</strong><br>
+- <code>D10</code> หรือ <code>cap_rated</code> = Rated (kVar)<br>
+- <code>D12</code> หรือ <code>cap_freq</code> = Rated frequency (Hz)<br>
+- <code>D13</code> หรือ <code>cap_volt</code> = Rated voltage (V)<br>
+- <code>D14</code> หรือ <code>cap_curr</code> = Rated normal current (A)<br>
+- <code>D16</code> หรือ <code>$D$16</code> หรือ <code>cap_cap</code> = Rated Capacitance (µF/Phase)<br>
+- คอลัมน์แถว Step (เช่น <code>C30</code>, <code>B30</code>, <code>D30</code> หรือ <code>bc</code>, <code>ab</code>, <code>ca</code>)<br>
+        <strong>ฟังก์ชันและเครื่องหมายที่รองรับ:</strong> <code>IF(เงื่อนไข, ค่าจริง, ค่าเท็จ)</code>, <code>SQRT(...)</code>, <code>PI()</code>, ยกกำลัง <code>^</code>, บวก ลบ คูณ หาร <code>+ - * / ( )</code>
+      </div>
+      <div class="formula-modal-actions">
+        <button type="button" class="btn btn-outline" onclick="resetSingleFormulaDefault()">คืนค่าสูตรตั้งต้น</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeFormulaModal()">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" onclick="saveFormulaFromModal()">บันทึกและคำนวณ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
